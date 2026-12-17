@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flujo Semanal — Planificador Liquid Glass</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-beige: #F5EFE6;
+      --bg-sand: #E8DFCA;
+      --blue-deep: #1E3A5F;
+      --blue-slate: #334155;
+      --blue-sky: #7FA8C9;
+      --blue-mist: #BBD4E8;
+      --text-main: #1E293B;
+      --text-muted: #52637A;
+      --glass-bg: rgba(255, 253, 250, 0.56);
+      --glass-bg-strong: rgba(255, 253, 250, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --glass-shadow: 0 12px 40px -8px rgba(30, 58, 95, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      --hour-height: 46px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #F5EFE6 0%, #EAE2D3 45%, #DCE7F0 100%);
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Orbes líquidos orgánicos en el fondo */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.72;
+      animation: floatOrb 22s infinite ease-in-out alternate;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, #89B6D8 0%, rgba(137, 182, 216, 0) 70%);
+      top: -120px;
+      left: -80px;
+      animation-duration: 24s;
+    }
+
+    .orb-2 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #E2D1B3 0%, rgba(226, 209, 179, 0) 70%);
+      bottom: -150px;
+      right: -100px;
+      animation-duration: 28s;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, #4B79A1 0%, rgba(75, 121, 161, 0) 72%);
+      top: 38%;
+      left: 42%;
+      opacity: 0.35;
+      animation-duration: 20s;
+      animation-delay: -10s;
+    }
+
+    .orb-4 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #F3E5CE 0%, rgba(243, 229, 206, 0) 70%);
+      top: 12%;
+      right: 18%;
+      animation-duration: 26s;
+    }
+
+    @keyframes floatOrb {
+      0% {
+        transform: translate(0px, 0px) scale(1) rotate(0deg);
+      }
+      50% {
+        transform: translate(45px, -35px) scale(1.08) rotate(8deg);
+      }
+      100% {
+        transform: translate(-30px, 40px) scale(0.95) rotate(-6deg);
+      }
+    }
+
+    /* Superficies Liquid Glass */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .liquid-glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 20px 50px -12px rgba(30, 58, 95, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liquid-pill:hover {
+      background: rgba(255, 255, 255, 0.78);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Scrollbars personalizados suaves */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(232, 223, 202, 0.25);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(30, 58, 95, 0.22);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(30, 58, 95, 0.38);
+    }
+
+    /* Tarjetas de Checklist Diario */
+    .task-card {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 4px 14px rgba(30, 58, 95, 0.04);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .task-card:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(30, 58, 95, 0.08);
+    }
+
+    .task-card.completed {
+      background: rgba(232, 223, 202, 0.45);
+      border-color: rgba(255, 255, 255, 0.45);
+      opacity: 0.78;
+    }
+
+    .task-card.completed .task-text {
+      text-decoration: line-through;
+      color: #64748B;
+    }
+
+    .check-circle {
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-card.completed .check-circle {
+      background: #1E3A5F;
+      border-color: #1E3A5F;
+      transform: scale(1.06);
+    }
+
+    /* Grilla horaria e interacción de arrastre */
+    .hour-slot {
+      height: var(--hour-height);
+      border-bottom: 1px dashed rgba(30, 58, 95, 0.11);
+      transition: background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .hour-slot:hover {
+      background-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .hour-slot:last-child {
+      border-bottom: none;
+    }
+
+    /* Selección activa durante el arrastre */
+    .drag-selection-preview {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(30, 58, 95, 0.24), rgba(127, 168, 201, 0.34));
+      border: 1.5px solid rgba(30, 58, 95, 0.55);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 10px;
+      box-shadow: 0 8px 20px rgba(30, 58, 95, 0.14);
+      animation: popIn 0.15s ease-out;
+    }
+
+    /* Bloques horarios creados */
+    .time-block {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      border-radius: 14px;
+      padding: 6px 9px;
+      z-index: 15;
+      cursor: pointer;
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .time-block:hover {
+      transform: scale(1.015);
+      z-index: 25;
+      box-shadow: 0 10px 24px -4px rgba(30, 58, 95, 0.2);
+    }
+
+    .time-block.done {
+      opacity: 0.68;
+    }
+
+    .time-block.done .block-title {
+      text-decoration: line-through;
+    }
+
+    /* Variantes de color para bloques horarios (Azul, Beige, Arena, Salvia, Terracota suave) */
+    .theme-ocean {
+      background: linear-gradient(135deg, rgba(30, 58, 95, 0.84), rgba(56, 97, 140, 0.78));
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #F8FAFC;
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.22);
+    }
+
+    .theme-sky {
+      background: linear-gradient(135deg, rgba(168, 203, 230, 0.82), rgba(203, 224, 241, 0.78));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: #16324F;
+      box-shadow: 0 6px 16px rgba(91, 138, 175, 0.16);
+    }
+
+    .theme-beige {
+      background: linear-gradient(135deg, rgba(235, 222, 199, 0.88), rgba(246, 238, 224, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: #3D3122;
+      box-shadow: 0 6px 16px rgba(138, 118, 88, 0.15);
+    }
+
+    .theme-sage {
+      background: linear-gradient(135deg, rgba(186, 211, 198, 0.84), rgba(214, 230, 221, 0.8));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: #1F3A2E;
+      box-shadow: 0 6px 16px rgba(72, 112, 92, 0.15);
+    }
+
+    .theme-clay {
+      background: linear-gradient(135deg, rgba(224, 187, 168, 0.85), rgba(240, 214, 200, 0.82));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      color: #4A281B;
+      box-shadow: 0 6px 16px rgba(145, 92, 68, 0.16);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-animate {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Columna del día en escritorio vs móvil */
+    .week-grid-container {
+      display: grid;
+      grid-template-columns: 62px repeat(7, minmax(215px, 1fr));
+      min-width: 1580px;
+    }
+
+    @media (min-width: 1640px) {
+      .week-grid-container {
+        min-width: 100%;
+        grid-template-columns: 64px repeat(7, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#1E3A5F] selection:text-[#F5EFE6]">
+
+  <!-- Fondo con formas líquidas animadas -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <div class="relative z-10 flex flex-col min-h-screen max-w-[1920px] mx-auto px-3 sm:px-6 py-4 gap-4">
+
+    <!-- Barra Superior (Header Liquid Glass) -->
+    <header class="liquid-glass rounded-[24px] px-5 py-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#1E3A5F] to-[#4A77A3] flex items-center justify-center text-[#F5EFE6] shadow-lg shadow-[#1E3A5F]/20 shrink-0">
+          <!-- Icono de flujo semanal -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#1E293B]">Mi Semana</h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#1E3A5F]/10 text-[#1E3A5F] border border-[#1E3A5F]/15">
+              Lunes a Domingo
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-[#52637A] mt-0.5">
+            Organiza tus metas diarias y arrastra sobre las horas para reservar bloques de enfoque.
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles, Filtro de Color y Progreso Semanal -->
+      <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+
+        <!-- Filtro por etiqueta de color -->
+        <div class="liquid-pill rounded-2xl px-3 py-1.5 flex items-center gap-2" title="Filtrar bloques horarios por color">
+          <span class="text-xs font-semibold text-[#52637A] mr-0.5">Filtro:</span>
+          <button onclick="setColorFilter('all')" data-filter="all" class="filter-dot px-2 py-0.5 rounded-lg text-xs font-semibold bg-[#1E3A5F] text-white transition">Todos</button>
+          <button onclick="setColorFilter('ocean')" data-filter="ocean" class="filter-dot w-5 h-5 rounded-full bg-[#1E3A5F] border-2 border-white shadow-sm hover:scale-110 transition" title="Azul Profundo"></button>
+          <button onclick="setColorFilter('sky')" data-filter="sky" class="filter-dot w-5 h-5 rounded-full bg-[#9AC2E0] border-2 border-white shadow-sm hover:scale-110 transition" title="Celeste"></button>
+          <button onclick="setColorFilter('beige')" data-filter="beige" class="filter-dot w-5 h-5 rounded-full bg-[#E5D4B7] border-2 border-white shadow-sm hover:scale-110 transition" title="Beige Arena"></button>
+          <button onclick="setColorFilter('sage')" data-filter="sage" class="filter-dot w-5 h-5 rounded-full bg-[#B4D0C2] border-2 border-white shadow-sm hover:scale-110 transition" title="Salvia"></button>
+          <button onclick="setColorFilter('clay')" data-filter="clay" class="filter-dot w-5 h-5 rounded-full bg-[#DFB6A1] border-2 border-white shadow-sm hover:scale-110 transition" title="Terracota Suave"></button>
+        </div>
+
+        <!-- Barra de progreso semanal -->
+        <div class="liquid-pill rounded-2xl px-4 py-2 flex items-center gap-3 min-w-[190px]">
+          <div class="flex-1">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1">
+              <span class="text-[#334155]">Progreso semanal</span>
+              <span id="progress-text" class="text-[#1E3A5F]">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#1E3A5F]/10 overflow-hidden">
+              <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#1E3A5F] to-[#6897C2] transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón limpiar semana -->
+        <button onclick="openClearModal()" class="liquid-pill rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-[#7A3B2E] hover:bg-[#F5E6E0]/80 flex items-center gap-1.5 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Limpiar semana</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tablero Principal de la Semana (Lunes a Domingo) -->
+    <main class="liquid-glass rounded-[28px] flex-1 overflow-x-auto overflow-y-hidden flex flex-col">
+      <div id="week-board" class="week-grid-container flex-1">
+        <!-- Generado dinámicamente por JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- MODAL 1: Crear / Editar Bloque Horario -->
+  <div id="block-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1E293B]/30 backdrop-blur-sm">
+    <div class="liquid-glass-strong modal-animate rounded-[28px] w-full max-w-md p-6 relative">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span id="modal-day-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#1E3A5F]/10 text-[#1E3A5F]">Lunes</span>
+          <h2 id="modal-title" class="text-xl font-bold text-[#1E293B] mt-1.5">Reservar bloque horario</h2>
+        </div>
+        <button onclick="closeBlockModal()" class="w-9 h-9 rounded-full bg-white/60 hover:bg-white flex items-center justify-center text-[#52637A] transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="block-form" onsubmit="saveTimeBlock(event)" class="space-y-4">
+        <!-- Selector de Rango Horario -->
+        <div class="grid grid-cols-2 gap-3 bg-white/45 p-3 rounded-2xl border border-white/70">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#52637A] mb-1">Hora inicio</label>
+            <select id="block-start-hour" class="w-full rounded-xl bg-white/80 border border-white px-3 py-2 text-sm font-semibold text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/40"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#52637A] mb-1">Hora fin</label>
+            <select id="block-end-hour" class="w-full rounded-xl bg-white/80 border border-white px-3 py-2 text-sm font-semibold text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/40"></select>
+          </div>
+        </div>
+
+        <!-- Actividad -->
+        <div>
+          <label for="block-activity" class="block text-xs font-semibold text-[#334155] mb-1.5">¿Qué debes hacer en este horario?</label>
+          <input type="text" id="block-activity" required placeholder="Ej. Sesión de estudio profundo, Gimnasio, Reunión..."
+            class="w-full rounded-2xl bg-white/75 border border-white px-4 py-3 text-sm text-[#1E293B] placeholder-[#8494A7] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/40 shadow-inner">
+        </div>
+
+        <!-- Nota opcional -->
+        <div>
+          <label for="block-note" class="block text-xs font-semibold text-[#334155] mb-1.5">Nota o detalle <span class="text-[#8494A7] font-normal">(opcional)</span></label>
+          <input type="text" id="block-note" placeholder="Ej. Llevar apuntes o preparar presentación"
+            class="w-full rounded-2xl bg-white/65 border border-white px-4 py-2.5 text-sm text-[#1E293B] placeholder-[#8494A7] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/40">
+        </div>
+
+        <!-- Selección de Color Liquid Glass -->
+        <div>
+          <label class="block text-xs font-semibold text-[#334155] mb-2">Estilo de cápsula</label>
+          <div class="grid grid-cols-5 gap-2" id="color-picker-group">
+            <button type="button" data-theme="ocean" onclick="selectBlockTheme('ocean')" class="theme-choice h-10 rounded-xl theme-ocean flex items-center justify-center text-xs font-semibold ring-2 ring-offset-2 ring-[#1E3A5F] transition cursor-pointer">Azul</button>
+            <button type="button" data-theme="sky" onclick="selectBlockTheme('sky')" class="theme-choice h-10 rounded-xl theme-sky flex items-center justify-center text-xs font-semibold transition cursor-pointer">Celeste</button>
+            <button type="button" data-theme="beige" onclick="selectBlockTheme('beige')" class="theme-choice h-10 rounded-xl theme-beige flex items-center justify-center text-xs font-semibold transition cursor-pointer">Beige</button>
+            <button type="button" data-theme="sage" onclick="selectBlockTheme('sage')" class="theme-choice h-10 rounded-xl theme-sage flex items-center justify-center text-xs font-semibold transition cursor-pointer">Salvia</button>
+            <button type="button" data-theme="clay" onclick="selectBlockTheme('clay')" class="theme-choice h-10 rounded-xl theme-clay flex items-center justify-center text-xs font-semibold transition cursor-pointer">Arena</button>
+          </div>
+        </div>
+
+        <!-- Acciones del Modal -->
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <div id="edit-actions" class="hidden items-center gap-2">
+            <button type="button" onclick="toggleCurrentBlockDone()" id="btn-toggle-done" class="px-3 py-2.5 rounded-xl bg-white/75 hover:bg-white text-xs font-semibold text-[#1E3A5F] border border-white transition cursor-pointer">
+              Marcar listo
+            </button>
+            <button type="button" onclick="deleteCurrentBlock()" class="px-3 py-2.5 rounded-xl bg-[#F5E0DA]/80 hover:bg-[#F5E0DA] text-xs font-semibold text-[#8A3626] transition cursor-pointer">
+              Eliminar
+            </button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeBlockModal()" class="px-4 py-2.5 rounded-xl bg-white/50 hover:bg-white/80 text-xs font-semibold text-[#52637A] transition cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#1E3A5F] to-[#365F8D] hover:opacity-95 text-xs font-semibold text-white shadow-lg shadow-[#1E3A5F]/25 transition cursor-pointer">
+              Guardar bloque
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Confirmación para limpiar semana -->
+  <div id="clear-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1E293B]/30 backdrop-blur-sm">
+    <div class="liquid-glass-strong modal-animate rounded-[28px] w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-[#8A3626]/10 text-[#8A3626] flex items-center justify-center mx-auto mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-[#1E293B]">¿Reiniciar toda la semana?</h3>
+      <p class="text-xs text-[#52637A] mt-1.5 leading-relaxed">
+        Se eliminarán todas las tareas diarias y bloques horarios de Lunes a Domingo para comenzar una semana en blanco.
+      </p>
+      <div class="flex items-center justify-center gap-2.5 mt-5">
+        <button onclick="closeClearModal()" class="flex-1 py-2.5 rounded-xl bg-white/60 hover:bg-white text-xs font-semibold text-[#334155] transition cursor-pointer">
+          Conservar
+        </button>
+        <button onclick="confirmClearWeek()" class="flex-1 py-2.5 rounded-xl bg-[#8A3626] hover:bg-[#702A1D] text-xs font-semibold text-white shadow-md transition cursor-pointer">
+          Sí, limpiar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación sutil -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="liquid-glass-strong rounded-2xl px-4 py-2.5 text-xs font-semibold text-[#1E3A5F] flex items-center gap-2 shadow-xl">
+      <span class="w-2 h-2 rounded-full bg-[#1E3A5F]"></span>
+      <span id="toast-message">Guardado</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    const DAYS = [
+      { id: 'lunes', name: 'Lunes', short: 'LUN' },
+      { id: 'martes', name: 'Martes', short: 'MAR' },
+      { id: 'miercoles', name: 'Miércoles', short: 'MIÉ' },
+      { id: 'jueves', name: 'Jueves', short: 'JUE' },
+      { id: 'viernes', name: 'Viernes', short: 'VIE' },
+      { id: 'sabado', name: 'Sábado', short: 'SÁB' },
+      { id: 'domingo', name: 'Domingo', short: 'DOM' }
+    ];
+
+    const START_HOUR = 6;  // 06:00
+    const END_HOUR = 23;   // 23:00 (último bloque termina a las 24:00)
+    const HOUR_HEIGHT = 46; // px por hora (coincide con --hour-height)
+    const STORAGE_KEY = 'flujo_semanal_liquid_glass_v1';
+
+    let state = {
+      tasks: {},   // { lunes: [{ id, text, done }], ... }
+      blocks: []   // [{ id, day, startHour, endHour, title, note, theme, done }]
+    };
+
+    let activeColorFilter = 'all';
+
+    // Estado para arrastre (Click & Drag) en la grilla horaria
+    let dragState = {
+      isDragging: false,
+      dayId: null,
+      startHour: null,
+      currentHour: null
+    };
+
+    // Estado del modal de bloque horario
+    let modalContext = {
+      mode: 'create', // 'create' | 'edit'
+      dayId: 'lunes',
+      blockId: null,
+      selectedTheme: 'ocean'
+    };
+
+    // =========================================================================
+    // DATOS INICIALES DE EJEMPLO (ELEGANTE Y ÚTIL AL ABRIR)
+    // =========================================================================
+    function getDefaultData() {
+      return {
+        tasks: {
+          lunes: [
+            { id: 't1', text: 'Definir prioridades clave de la semana', done: true },
+            { id: 't2', text: 'Revisar correos y bandeja de entrada', done: false }
+          ],
+          martes: [
+            { id: 't3', text: 'Avanzar presentación principal', done: false },
+            { id: 't4', text: 'Hidratación 2L y caminata corta', done: false }
+          ],
+          miercoles: [
+            { id: 't5', text: 'Poner al día finanzas y pagos', done: false }
+          ],
+          jueves: [
+            { id: 't6', text: 'Llamada de seguimiento con equipo', done: false },
+            { id: 't7', text: 'Ordenar espacio de trabajo', done: false }
+          ],
+          viernes: [
+            { id: 't8', text: 'Cerrar pendientes antes de las 17h', done: false }
+          ],
+          sabado: [
+            { id: 't9', text: 'Compras frescas de la semana', done: false }
+          ],
+          domingo: [
+            { id: 't10', text: 'Descanso y preparación ligera del lunes', done: false }
+          ]
+        },
+        blocks: [
+          {
+            id: 'b1',
+            day: 'lunes',
+            startHour: 8,
+            endHour: 11,
+            title: 'Trabajo Profundo',
+            note: 'Sin notificaciones',
+            theme: 'ocean',
+            done: true
+          },
+          {
+            id: 'b2',
+            day: 'lunes',
+            startHour: 17,
+            endHour: 19,
+            title: 'Entrenamiento',
+            note: 'Fuerza + movilidad',
+            theme: 'sage',
+            done: false
+          },
+          {
+            id: 'b3',
+            day: 'martes',
+            startHour: 10,
+            endHour: 13,
+            title: 'Diseño y Planificación',
+            note: 'Revisión de entregables',
+            theme: 'sky',
+            done: false
+          },
+          {
+            id: 'b4',
+            day: 'miercoles',
+            startHour: 9,
+            endHour: 12,
+            title: 'Bloque Creativo',
+            note: '',
+            theme: 'beige',
+            done: false
+          },
+          {
+            id: 'b5',
+            day: 'jueves',
+            startHour: 15,
+            endHour: 18,
+            title: 'Reuniones y Coordinación',
+            note: 'Sala virtual',
+            theme: 'ocean',
+            done: false
+          },
+          {
+            id: 'b6',
+            day: 'viernes',
+            startHour: 9,
+            endHour: 12,
+            title: 'Revisión Semanal',
+            note: 'Balance de objetivos',
+            theme: 'clay',
+            done: false
+          },
+          {
+            id: 'b7',
+            day: 'sabado',
+            startHour: 10,
+            endHour: 13,
+            title: 'Café y Lectura',
+            note: 'Tiempo personal',
+            theme: 'beige',
+            done: false
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.tasks = parsed.tasks || {};
+          state.blocks = parsed.blocks || [];
+          DAYS.forEach(d => {
+            if (!Array.isArray(state.tasks[d.id])) state.tasks[d.id] = [];
+          });
+        } else {
+          state = getDefaultData();
+          saveState();
+        }
+      } catch (e) {
+        state = getDefaultData();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('No se pudo guardar en localStorage', e);
+      }
+      updateWeeklyProgress();
+    }
+
+    // =========================================================================
+    // UTILIDADES DE FORMATO Y NOTIFICACIONES
+    // =========================================================================
+    function formatHour(h) {
+      return `${String(h).padStart(2, '0')}:00`;
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    function getTodayDayId() {
+      const jsDay = new Date().getDay(); // 0 = Domingo, 1 = Lunes ... 6 = Sábado
+      const map = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+      return map[jsDay];
+    }
+
+    // =========================================================================
+    // RENDERIZADO PRINCIPAL DEL TABLERO (LUNES A DOMINGO)
+    // =========================================================================
+    function renderBoard() {
+      const board = document.getElementById('week-board');
+      const todayId = getTodayDayId();
+      const totalHours = END_HOUR - START_HOUR + 1;
+
+      let html = '';
+
+      // 1. COLUMNA IZQUIERDA DE ETIQUETAS DE HORA
+      html += `
+        <div class="flex flex-col border-r border-white/50 bg-white/20">
+          <!-- Espacio equivalente a la cabecera + checklist diario -->
+          <div id="time-axis-spacer" class="border-b border-white/60 p-2 flex flex-col justify-end items-center text-[11px] font-semibold text-[#64748B]">
+            <span class="uppercase tracking-wider text-[10px] opacity-75 mb-1">Horas</span>
+          </div>
+          <!-- Etiquetas de hora -->
+          <div class="relative">
+      `;
+      for (let h = START_HOUR; h <= END_HOUR; h++) {
+        html += `
+          <div style="height: ${HOUR_HEIGHT}px" class="flex items-start justify-center pt-1.5 text-[11px] font-semibold text-[#52637A] border-b border-transparent">
+            ${formatHour(h)}
+          </div>
+        `;
+      }
+      html += `</div></div>`;
+
+      // 2. COLUMNAS DE LOS 7 DÍAS (LUNES A DOMINGO)
+      DAYS.forEach((day, idx) => {
+        const isToday = day.id === todayId;
+        const dayTasks = state.tasks[day.id] || [];
+        const completedCount = dayTasks.filter(t => t.done).length;
+        const borderRight = idx < DAYS.length - 1 ? 'border-r border-white/50' : '';
+
+        html += `
+          <section class="flex flex-col ${borderRight} ${isToday ? 'bg-white/25' : 'bg-white/5'} transition-colors" data-day-col="${day.id}">
+            
+            <!-- SECCIÓN SUPERIOR: Cabecera del Día + Checklist Visual Grande -->
+            <div class="day-top-section p-3 border-b border-white/65 bg-gradient-to-b from-white/45 to-white/15 flex flex-col gap-2.5">
+              
+              <!-- Título del día y contador -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-base font-bold tracking-tight ${isToday ? 'text-[#1E3A5F]' : 'text-[#1E293B]'}">
+                    ${day.name}
+                  </h2>
+                  ${isToday ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1E3A5F] text-[#F5EFE6] shadow-sm">Hoy</span>` : ''}
+                </div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/60 text-[#52637A] border border-white/80">
+                  ${completedCount}/${dayTasks.length}
+                </span>
+              </div>
+
+              <!-- Lista de Tareas del Día (Checklist grande y visual) -->
+              <div class="flex flex-col gap-2 min-h-[112px] max-h-[210px] overflow-y-auto pr-0.5" id="tasks-list-${day.id}">
+                ${dayTasks.length === 0 ? `
+                  <div class="flex-1 rounded-2xl border border-dashed border-[#1E3A5F]/20 bg-white/25 p-3 flex items-center justify-center text-center">
+                    <p class="text-xs text-[#64748B]">Sin tareas diarias.<br>Agrega una meta abajo.</p>
+                  </div>
+                ` : dayTasks.map(task => `
+                  <div onclick="toggleDailyTask('${day.id}', '${task.id}')" 
+                       class="task-card ${task.done ? 'completed' : ''} group rounded-2xl p-2.5 flex items-start gap-2.5 cursor-pointer relative">
+                    <!-- Checkbox circular grande -->
+                    <div class="check-circle w-5 h-5 mt-0.5 rounded-lg border-2 ${task.done ? 'border-[#1E3A5F] bg-[#1E3A5F]' : 'border-[#7FA8C9] bg-white/80'} flex items-center justify-center shrink-0">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white ${task.done ? 'opacity-100' : 'opacity-0'} transition-opacity" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                      </svg>
+                    </div>
+                    <!-- Texto de la tarea -->
+                    <span class="task-text text-[13px] font-medium leading-snug text-[#1E293B] flex-1 break-words pr-4">
+                      ${escapeHtml(task.text)}
+                    </span>
+                    <!-- Botón eliminar tarea -->
+                    <button type="button" onclick="deleteDailyTask(event, '${day.id}', '${task.id}')" title="Eliminar tarea"
+                      class="opacity-0 group-hover:opacity-100 focus:opacity-100 absolute top-2 right-2 w-6 h-6 rounded-lg bg-white/80 hover:bg-[#F5E0DA] text-[#64748B] hover:text-[#8A3626] flex items-center justify-center transition cursor-pointer">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Input rápido para agregar tarea al checklist -->
+              <form onsubmit="addDailyTask(event, '${day.id}')" class="relative mt-0.5">
+                <input type="text" id="input-task-${day.id}" placeholder="+ Agregar tarea del día..."
+                  class="w-full rounded-xl bg-white/60 hover:bg-white/80 focus:bg-white/95 border border-white/80 pl-3 pr-8 py-2 text-xs font-medium text-[#1E293B] placeholder-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#1E3A5F]/30 transition shadow-sm">
+                <button type="submit" title="Añadir tarea"
+                  class="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-[#1E3A5F]/10 hover:bg-[#1E3A5F] text-[#1E3A5F] hover:text-white flex items-center justify-center transition cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+
+            <!-- SECCIÓN INFERIOR: Grilla Horaria Interactiva (Click & Drag) -->
+            <div class="relative flex-1 select-none" id="grid-${day.id}" style="height: ${totalHours * HOUR_HEIGHT}px;">
+              ${renderHourSlots(day.id)}
+              ${renderDayBlocks(day.id)}
+            </div>
+
+          </section>
+        `;
+      });
+
+      board.innerHTML = html;
+      syncTopSectionHeights();
+      attachGridDragListeners();
+      updateWeeklyProgress();
+    }
+
+    // Sincroniza la altura de la cabecera superior entre los 7 días y el eje de horas
+    function syncTopSectionHeights() {
+      const topSections = document.querySelectorAll('.day-top-section');
+      let maxHeight = 0;
+      topSections.forEach(el => {
+        el.style.minHeight = 'auto';
+        if (el.offsetHeight > maxHeight) maxHeight = el.offsetHeight;
+      });
+      topSections.forEach(el => {
+        el.style.minHeight = `${maxHeight}px`;
+      });
+      const spacer = document.getElementById('time-axis-spacer');
+      if (spacer) {
+        spacer.style.height = `${maxHeight}px`;
+      }
+    }
+
+    function renderHourSlots(dayId) {
+      let slotsHtml = '';
+      for (let h = START_HOUR; h <= END_HOUR; h++) {
+        slotsHtml += `
+          <div class="hour-slot group relative" data-day="${dayId}" data-hour="${h}">
+            <span class="opacity-0 group-hover:opacity-65 pointer-events-none text-[10px] font-semibold text-[#1E3A5F] pl-2.5 pt-1 block transition-opacity">
+              ${formatHour(h)} — Arrastra para agendar
+            </span>
+          </div>
+        `;
+      }
+      return slotsHtml;
+    }
+
+    function renderDayBlocks(dayId) {
+      const dayBlocks = state.blocks.filter(b => b.day === dayId);
+      return dayBlocks.map(block => {
+        if (activeColorFilter !== 'all' && block.theme !== activeColorFilter) {
+          return '';
+        }
+
+        const top = (block.startHour - START_HOUR) * HOUR_HEIGHT + 3;
+        const duration = Math.max(1, block.endHour - block.startHour);
+        const height = duration * HOUR_HEIGHT - 6;
+        const isCompact = duration === 1;
+
+        return `
+          <div onclick="openEditBlockModal(event, '${block.id}')"
+               style="top: ${top}px; height: ${height}px;"
+               class="time-block theme-${block.theme} ${block.done ? 'done' : ''}">
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold opacity-85 tracking-wide shrink-0">
+                    ${formatHour(block.startHour)} - ${formatHour(block.endHour)}
+                  </span>
+                </div>
+                <p class="block-title text-xs font-bold leading-tight truncate mt-0.5">
+                  ${escapeHtml(block.title)}
+                </p>
+                ${(!isCompact && block.note) ? `
+                  <p class="text-[11px] opacity-80 truncate mt-1">
+                    ${escapeHtml(block.note)}
+                  </p>
+                ` : ''}
+              </div>
+
+              <!-- Botón rápido de check dentro del bloque horario -->
+              <button type="button" onclick="toggleBlockDoneQuick(event, '${block.id}')" title="${block.done ? 'Marcar pendiente' : 'Completar bloque'}"
+                class="w-5 h-5 rounded-full bg-white/25 hover:bg-white/45 flex items-center justify-center shrink-0 transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 ${block.done ? 'opacity-100' : 'opacity-50'}" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================================
+    // LÓGICA DE CHECKLIST DIARIO (AGREGAR, MARCAR, ELIMINAR)
+    // =========================================================================
+    function addDailyTask(e, dayId) {
+      e.preventDefault();
+      const input = document.getElementById(`input-task-${dayId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.tasks[dayId]) state.tasks[dayId] = [];
+      state.tasks[dayId].push({
+        id: generateId('task'),
+        text,
+        done: false
+      });
+
+      input.value = '';
+      saveState();
+      renderBoard();
+      showToast('Tarea agregada al día');
+    }
+
+    function toggleDailyTask(dayId, taskId) {
+      const list = state.tasks[dayId] || [];
+      const task = list.find(t => t.id === taskId);
+      if (task) {
+        task.done = !task.done;
+        saveState();
+        renderBoard();
+      }
+    }
+
+    function deleteDailyTask(e, dayId, taskId) {
+      e.stopPropagation();
+      state.tasks[dayId] = (state.tasks[dayId] || []).filter(t => t.id !== taskId);
+      saveState();
+      renderBoard();
+      showToast('Tarea eliminada');
+    }
+
+    // =========================================================================
+    // INTERACCIÓN DE ARRASTRE POR HORAS (CLICK & DRAG + SOPORTE TÁCTIL)
+    // =========================================================================
+    function attachGridDragListeners() {
+      const slots = document.querySelectorAll('.hour-slot');
+
+      slots.forEach(slot => {
+        // Mouse Down
+        slot.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          const dayId = slot.dataset.day;
+          const hour = parseInt(slot.dataset.hour, 10);
+          startDragSelection(dayId, hour);
+        });
+
+        // Mouse Enter durante arrastre
+        slot.addEventListener('mouseenter', () => {
+          if (!dragState.isDragging) return;
+          const dayId = slot.dataset.day;
+          if (dayId !== dragState.dayId) return;
+          const hour = parseInt(slot.dataset.hour, 10);
+          updateDragSelection(hour);
+        });
+
+        // Soporte Touch para móviles/tablets
+        slot.addEventListener('touchstart', (e) => {
+          const dayId = slot.dataset.day;
+          const hour = parseInt(slot.dataset.hour, 10);
+          startDragSelection(dayId, hour);
+        }, { passive: true });
+      });
+    }
+
+    // Movimiento táctil continuo sobre la grilla
+    document.addEventListener('touchmove', (e) => {
+      if (!dragState.isDragging) return;
+      const touch = e.touches[0];
+      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (target && target.classList.contains('hour-slot')) {
+        if (target.dataset.day === dragState.dayId) {
+          const hour = parseInt(target.dataset.hour, 10);
+          updateDragSelection(hour);
+        }
+      }
+    }, { passive: true });
+
+    // Soltar mouse o dedo finaliza selección y abre modal
+    window.addEventListener('mouseup', finishDragSelection);
+    window.addEventListener('touchend', finishDragSelection);
+
+    function startDragSelection(dayId, hour) {
+      dragState = {
+        isDragging: true,
+        dayId,
+        startHour: hour,
+        currentHour: hour
+      };
+      renderDragPreview();
+    }
+
+    function updateDragSelection(hour) {
+      if (dragState.currentHour === hour) return;
+      dragState.currentHour = hour;
+      renderDragPreview();
+    }
+
+    function renderDragPreview() {
+      // Limpiar previews previos
+      document.querySelectorAll('.drag-selection-preview').forEach(el => el.remove());
+
+      if (!dragState.isDragging || !dragState.dayId) return;
+
+      const grid = document.getElementById(`grid-${dragState.dayId}`);
+      if (!grid) return;
+
+      const minH = Math.min(dragState.startHour, dragState.currentHour);
+      const maxH = Math.max(dragState.startHour, dragState.currentHour) + 1;
+
+      const top = (minH - START_HOUR) * HOUR_HEIGHT + 3;
+      const height = (maxH - minH) * HOUR_HEIGHT - 6;
+
+      const preview = document.createElement('div');
+      preview.className = 'drag-selection-preview';
+      preview.style.top = `${top}px`;
+      preview.style.height = `${height}px`;
+      preview.innerHTML = `
+        <span class="text-[11px] font-bold text-[#1E3A5F]">
+          ${formatHour(minH)} – ${formatHour(maxH)}
+        </span>
+        <span class="text-[10px] font-medium text-[#334155]">
+          Suelta para asignar actividad
+        </span>
+      `;
+      grid.appendChild(preview);
+    }
+
+    function finishDragSelection() {
+      if (!dragState.isDragging) return;
+
+      const { dayId, startHour, currentHour } = dragState;
+      const minH = Math.min(startHour, currentHour);
+      const maxH = Math.max(startHour, currentHour) + 1;
+
+      dragState.isDragging = false;
+      document.querySelectorAll('.drag-selection-preview').forEach(el => el.remove());
+
+      openCreateBlockModal(dayId, minH, maxH);
+    }
+
+    // =========================================================================
+    // MODAL DE BLOQUE HORARIO (CREAR / EDITAR)
+    // =========================================================================
+    function populateHourSelects(selectedStart, selectedEnd) {
+      const startSel = document.getElementById('block-start-hour');
+      const endSel = document.getElementById('block-end-hour');
+
+      startSel.innerHTML = '';
+      endSel.innerHTML = '';
+
+      for (let h = START_HOUR; h <= END_HOUR; h++) {
+        const opt = document.createElement('option');
+        opt.value = h;
+        opt.textContent = formatHour(h);
+        if (h === selectedStart) opt.selected = true;
+        startSel.appendChild(opt);
+      }
+
+      for (let h = START_HOUR + 1; h <= END_HOUR + 1; h++) {
+        const opt = document.createElement('option');
+        opt.value = h;
+        opt.textContent = formatHour(h);
+        if (h === selectedEnd) opt.selected = true;
+        endSel.appendChild(opt);
+      }
+    }
+
+    function openCreateBlockModal(dayId, startHour, endHour) {
+      const dayObj = DAYS.find(d => d.id === dayId);
+      modalContext = {
+        mode: 'create',
+        dayId,
+        blockId: null,
+        selectedTheme: 'ocean'
+      };
+
+      document.getElementById('modal-day-badge').textContent = dayObj ? dayObj.name : dayId;
+      document.getElementById('modal-title').textContent = 'Agendar bloque horario';
+      document.getElementById('block-activity').value = '';
+      document.getElementById('block-note').value = '';
+      document.getElementById('edit-actions').classList.add('hidden');
+      document.getElementById('edit-actions').classList.remove('flex');
+
+      populateHourSelects(startHour, endHour);
+      selectBlockTheme('ocean');
+
+      const modal = document.getElementById('block-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('block-activity').focus(), 50);
+    }
+
+    function openEditBlockModal(e, blockId) {
+      e.stopPropagation();
+      const block = state.blocks.find(b => b.id === blockId);
+      if (!block) return;
+
+      const dayObj = DAYS.find(d => d.id === block.day);
+      modalContext = {
+        mode: 'edit',
+        dayId: block.day,
+        blockId: block.id,
+        selectedTheme: block.theme
+      };
+
+      document.getElementById('modal-day-badge').textContent = dayObj ? dayObj.name : block.day;
+      document.getElementById('modal-title').textContent = 'Editar bloque horario';
+      document.getElementById('block-activity').value = block.title;
+      document.getElementById('block-note').value = block.note || '';
+
+      const editActions = document.getElementById('edit-actions');
+      editActions.classList.remove('hidden');
+      editActions.classList.add('flex');
+      document.getElementById('btn-toggle-done').textContent = block.done ? 'Reabrir' : 'Marcar listo';
+
+      populateHourSelects(block.startHour, block.endHour);
+      selectBlockTheme(block.theme);
+
+      const modal = document.getElementById('block-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBlockModal() {
+      const modal = document.getElementById('block-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectBlockTheme(theme) {
+      modalContext.selectedTheme = theme;
+      document.querySelectorAll('.theme-choice').forEach(btn => {
+        if (btn.dataset.theme === theme) {
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#1E3A5F]', 'scale-105');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-2', 'ring-[#1E3A5F]', 'scale-105');
+        }
+      });
+    }
+
+    function saveTimeBlock(e) {
+      e.preventDefault();
+      let startHour = parseInt(document.getElementById('block-start-hour').value, 10);
+      let endHour = parseInt(document.getElementById('block-end-hour').value, 10);
+      const title = document.getElementById('block-activity').value.trim();
+      const note = document.getElementById('block-note').value.trim();
+
+      if (!title) return;
+      if (endHour <= startHour) {
+        endHour = startHour + 1;
+      }
+
+      if (modalContext.mode === 'create') {
+        state.blocks.push({
+          id: generateId('block'),
+          day: modalContext.dayId,
+          startHour,
+          endHour,
+          title,
+          note,
+          theme: modalContext.selectedTheme,
+          done: false
+        });
+        showToast('Bloque horario agendado');
+      } else {
+        const block = state.blocks.find(b => b.id === modalContext.blockId);
+        if (block) {
+          block.startHour = startHour;
+          block.endHour = endHour;
+          block.title = title;
+          block.note = note;
+          block.theme = modalContext.selectedTheme;
+        }
+        showToast('Bloque actualizado');
+      }
+
+      saveState();
+      closeBlockModal();
+      renderBoard();
+    }
+
+    function toggleBlockDoneQuick(e, blockId) {
+      e.stopPropagation();
+      const block = state.blocks.find(b => b.id === blockId);
+      if (block) {
+        block.done = !block.done;
+        saveState();
+        renderBoard();
+      }
+    }
+
+    function toggleCurrentBlockDone() {
+      if (!modalContext.blockId) return;
+      const block = state.blocks.find(b => b.id === modalContext.blockId);
+      if (block) {
+        block.done = !block.done;
+        saveState();
+        closeBlockModal();
+        renderBoard();
+      }
+    }
+
+    function deleteCurrentBlock() {
+      if (!modalContext.blockId) return;
+      state.blocks = state.blocks.filter(b => b.id !== modalContext.blockId);
+      saveState();
+      closeBlockModal();
+      renderBoard();
+      showToast('Bloque eliminado');
+    }
+
+    // =========================================================================
+    // FILTRO DE COLOR, PROGRESO SEMANAL Y REINICIO
+    // =========================================================================
+    function setColorFilter(filter) {
+      activeColorFilter = filter;
+      document.querySelectorAll('.filter-dot').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-[#1E3A5F]');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-[#1E3A5F]');
+        }
+      });
+      renderBoard();
+    }
+
+    function updateWeeklyProgress() {
+      let totalItems = 0;
+      let doneItems = 0;
+
+      DAYS.forEach(d => {
+        const list = state.tasks[d.id] || [];
+        totalItems += list.length;
+        doneItems += list.filter(t => t.done).length;
+      });
+
+      totalItems += state.blocks.length;
+      doneItems += state.blocks.filter(b => b.done).length;
+
+      const pct = totalItems === 0 ? 0 : Math.round((doneItems / totalItems) * 100);
+      document.getElementById('progress-text').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function openClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearModal() {
+      const modal = document.getElementById('clear-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearWeek() {
+      state.tasks = {};
+      DAYS.forEach(d => state.tasks[d.id] = []);
+      state.blocks = [];
+      saveState();
+      closeClearModal();
+      renderBoard();
+      showToast('Semana reiniciada en blanco');
+    }
+
+    // Cerrar modales con tecla Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeBlockModal();
+        closeClearModal();
+      }
+    });
+
+    window.addEventListener('resize', syncTopSectionHeights);
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderBoard();
+    });
+  </script>
+</body>
+</html>
